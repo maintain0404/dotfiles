@@ -2,6 +2,7 @@ README.md
 test_chezmoi
 install.sh
 manual
+gemini-context-mode.json
 
 # Mac only
 {{ if eq .chezmoi.os "darwin" }}
