@@ -125,5 +125,12 @@ rga-fzf() {
 	xdg-open "$file"
 }
 
+# Find history with fzf and execute
+fzf-history() {
+  local cmd
+  cmd=$(fc -rl 1 | fzf --no-sort --query="$*" | sed 's/^[[:space:]]*[0-9]*[[:space:]]*//')
+  [[ -n "$cmd" ]] && print -s "$cmd" && echo "$cmd" && eval "$cmd"
+}
+
 # mise
 eval "$(mise activate)"
