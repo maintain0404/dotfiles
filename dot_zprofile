@@ -1,0 +1,4 @@
+export XDG_CACHE_HOME="$HOME/.cache"
+export MISE_CACHE_DIR="$XDG_CACHE_HOME/mise"
+export PATH=$HOME/bin:$HOME/.local/bin:/usr/local/bin:$PATH
+
