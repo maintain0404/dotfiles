@@ -65,6 +65,10 @@ install_app_by_brew podman
 # Install stats
 brew install stats
 
+# Install Handy-OCR
+brew tap maintain0404/handy-ocr "https://github.com/maintain0404/handy-ocr.git"
+install_app_by_brew --cask maintain0404/handy-ocr/handy-ocr
+
 # Install Font
 D2CODING_FONT_URL="https://github.com/naver/d2codingfont/releases/download/VER1.3.2/D2Coding-Ver1.3.2-20180524.zip"
 curl -L "$D2CODING_FONT_URL" -o "D2Coding.zip"
