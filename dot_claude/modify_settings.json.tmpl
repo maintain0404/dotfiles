@@ -1,0 +1,13 @@
+#!/bin/sh
+set -eu
+
+jq -s \
+  --argjson commands '{{ .security.blockedCommands | toJson }}' \
+  '
+  ($commands | map("Bash(" + . + " *)")) as $blocked
+  | (.[0] // {})
+  | .permissions.deny = (
+      (.permissions.deny // []) + $blocked
+      | unique
+    )
+  '

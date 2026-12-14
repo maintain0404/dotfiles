@@ -1,0 +1,64 @@
+#!/bin/sh
+set -eu
+umask 077
+
+cd "$HOME"
+
+BLOCKED_COMMANDS='{{ .security.blockedCommands | toJson }}'
+
+merge_permissions() (
+    config="$1"
+    prefix="$2"
+    suffix="$3"
+
+    mkdir -p "$(dirname "$config")"
+
+    tmp=$(mktemp "${config}.XXXXXX")
+    trap 'rm -f "$tmp"' EXIT
+    trap 'exit 1' HUP INT TERM
+
+    if [ -f "$config" ]; then
+        input="$config"
+    else
+        input="/dev/null"
+    fi
+
+    mise exec -- jq -s \
+        --argjson commands "$BLOCKED_COMMANDS" \
+        --arg prefix "$prefix" \
+        --arg suffix "$suffix" \
+        '
+        ($commands | map($prefix + . + $suffix)) as $blocked
+        | (.[0] // {})
+        | .permissions.deny = (
+            (.permissions.deny // []) + $blocked
+            | reduce .[] as $rule (
+                [];
+                if index($rule) == null
+                then . + [$rule]
+                else .
+                end
+            )
+        )
+        ' "$input" > "$tmp"
+
+    if [ -f "$config" ] && cmp -s "$tmp" "$config"; then
+        printf "[unchanged] %s\n" "$config"
+    else
+        chmod 600 "$tmp"
+        mv -f "$tmp" "$config"
+        printf "[updated] %s\n" "$config"
+    fi
+)
+
+# Claude Code
+merge_permissions \
+    "$HOME/.claude/settings.json" \
+    "Bash(" \
+    " *)"
+
+# Antigravity CLI
+merge_permissions \
+    "$HOME/.gemini/antigravity-cli/settings.json" \
+    "command(" \
+    ")"

@@ -1,0 +1,13 @@
+security:
+  blockedCommands:
+    - op
+    - bw
+    - bws
+    - pass
+    - gopass
+    - keepassxc-cli
+    - lpass
+    - security
+    - secret-tool
+    - dcli
+    - pass-cli
